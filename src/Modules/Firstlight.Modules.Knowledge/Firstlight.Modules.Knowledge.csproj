@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Firstlight.Modules.Knowledge.Tests" />
+    <InternalsVisibleTo Include="Firstlight.Api.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

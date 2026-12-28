@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Firstlight.Api/Firstlight.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Firstlight.Modules.Knowledge/Firstlight.Modules.Knowledge.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Firstlight.Api.IntegrationTests/Firstlight.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Firstlight.Modules.Knowledge.Tests/Firstlight.Modules.Knowledge.Tests.csproj" />
+  </Folder>
+</Solution>

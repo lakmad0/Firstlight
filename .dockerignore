@@ -1,0 +1,10 @@
+*
+!Directory.Build.props
+!global.json
+!nuget.config
+!samples
+!src
+**/bin
+**/obj
+**/*.user
+**/.env*
