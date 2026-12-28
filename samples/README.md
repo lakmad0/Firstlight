@@ -1,6 +1,6 @@
 # Sample documents
 
-Runbooks and past incidents for two made-up teams. An AI model drafted them for this project. All companies, systems and events are invented.
+30 runbooks and 60 past incidents for two made-up teams. An AI model drafted them for this project. All companies, systems and events are invented.
 
 ## Format
 
@@ -20,11 +20,15 @@ Search that looks good on easy data can still fail in real use, so the documents
 
 | Trap | Example |
 |---|---|
-| Same alert, different cause | INC-PAY-001, INC-PAY-002 and INC-PAY-006 |
+| Same alert, different cause | `PAY-LATENCY-HIGH` has seven causes, for example in INC-PAY-001, INC-PAY-002 and INC-PAY-007 |
 | Same symptom in another team | "Out of connections" in INC-PAY-001 and INC-STO-002 |
-| Old runbook that is now wrong | RB-PAY-007 |
+| Same event seen by both teams | INC-PAY-011 and INC-STO-009 |
+| Old runbook that is now wrong | RB-PAY-007 and RB-STO-013 |
+| Runbook that a later incident proved wrong, with no warning in it | RB-PAY-011 and INC-PAY-032 |
 | Almost the same task, different steps | Certificate renewal in RB-PAY-004 and RB-STO-004 |
-| Missing runbook | No runbook for the wrong setting in INC-STO-004 |
+| Usual cause ruled out | INC-PAY-022 looks like INC-PAY-021 |
+| Alert without a fault | INC-PAY-029 |
+| Missing runbook | Wrong setting in INC-STO-004, double payments in INC-PAY-015 |
 | Exact codes that only keyword search finds well | `PG-53300`, `LEDGER-422` |
 
 Files directly in this folder, such as this one, are not imported.
