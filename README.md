@@ -3,7 +3,7 @@
 **An AI assistant that helps on-call engineers find the cause of an incident, with evidence.**
 
 > Status: in development. The features below describe the first version. Today the
-> project can import runbooks and incidents into the database.
+> project can import runbooks and incidents, and each team can read only its own.
 
 At 2 a.m. an alert says "Payments API is slow". The answer often exists already,
 in a runbook or an old incident, but finding it takes time while customers wait.
@@ -41,14 +41,39 @@ A modular monolith with clean architecture inside each module. See the
 
 ## Run it
 
-You need Docker. Copy `.env.example` to `.env`, choose a password, then:
+You need Docker. Copy `.env.example` to `.env`, choose two passwords without
+semicolons, and create the signing key as described there. Then:
 
 ```
 docker compose up --build
 ```
 
-This creates the database, imports the [sample documents](samples/README.md) and
-starts the API. Open http://localhost:8085/health/ready to check it.
+This creates the database, imports the [sample documents](samples/README.md),
+adds demo users and starts the API on http://localhost:8085.
+
+Create a login token, valid for 8 hours:
+
+```
+docker compose run --rm --no-deps api create-token nimal payments
+```
+
+Send it with each request:
+
+```
+curl -H "Authorization: Bearer <token>" http://localhost:8085/documents
+```
+
+| Demo user | Team `payments` | Team `storefront` |
+|---|---|---|
+| `nimal` | Engineer | |
+| `kamani` | Approver | Engineer |
+| `ruwan` | | Approver |
+
+| Address | Answer |
+|---|---|
+| `/me` | Your name, team and role |
+| `/documents` | The documents of your team |
+| `/documents/RB-PAY-001` | One document with its full text |
 
 To run the tests, you also need the .NET 10 SDK:
 

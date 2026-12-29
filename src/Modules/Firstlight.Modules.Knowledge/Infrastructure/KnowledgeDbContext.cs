@@ -1,13 +1,17 @@
 using Firstlight.Modules.Knowledge.Domain;
+using Firstlight.Modules.Teams.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Firstlight.Modules.Knowledge.Infrastructure;
 
-internal sealed class KnowledgeDbContext(DbContextOptions<KnowledgeDbContext> options) : DbContext(options)
+internal sealed class KnowledgeDbContext(DbContextOptions<KnowledgeDbContext> options, ICurrentMember member)
+    : DbContext(options)
 {
     public const string Schema = "knowledge";
 
     public DbSet<Document> Documents => Set<Document>();
+
+    private string? CurrentTeam => member.Team;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -16,6 +20,7 @@ internal sealed class KnowledgeDbContext(DbContextOptions<KnowledgeDbContext> op
         {
             document.ToTable("documents", table =>
                 table.HasCheckConstraint("ck_documents_kind", "kind IN ('Runbook', 'Incident')"));
+            document.HasQueryFilter(d => d.Team == CurrentTeam);
             document.HasKey(d => d.Id).HasName("pk_documents");
             document.HasIndex(d => d.Code).IsUnique().HasDatabaseName("ux_documents_code");
             document.HasIndex(d => d.Team).HasDatabaseName("ix_documents_team");

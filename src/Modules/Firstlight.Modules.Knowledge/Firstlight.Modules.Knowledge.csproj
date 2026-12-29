@@ -10,4 +10,8 @@
     <InternalsVisibleTo Include="Firstlight.Api.IntegrationTests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Firstlight.Modules.Teams.Contracts\Firstlight.Modules.Teams.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>

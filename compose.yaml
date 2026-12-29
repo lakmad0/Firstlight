@@ -2,7 +2,8 @@ name: firstlight
 
 x-app: &app
   image: firstlight-api
-  environment:
+  environment: &owner-environment
+    ASPNETCORE_ENVIRONMENT: Development
     ConnectionStrings__Firstlight: Host=db;Database=firstlight;Username=firstlight;Password=${POSTGRES_PASSWORD:?Copy .env.example to .env and set it};GSS Encryption Mode=Disable
   read_only: true
   tmpfs:
@@ -37,6 +38,28 @@ services:
       db:
         condition: service_healthy
 
+  api-login:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      PGHOST: db
+      PGDATABASE: firstlight
+      PGUSER: firstlight
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Set it in .env}
+    volumes:
+      - ./infra/create-api-login.sql:/create-api-login.sql:ro
+    entrypoint: ["psql", "--no-psqlrc", "--quiet", "--file=/create-api-login.sql"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  teams:
+    <<: *app
+    command: ["add-demo-teams"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   import:
     <<: *app
     command: ["import-documents", "/samples"]
@@ -46,9 +69,18 @@ services:
 
   api:
     <<: *app
+    environment:
+      <<: *owner-environment
+      ConnectionStrings__Firstlight: Host=db;Database=firstlight;Username=firstlight_api;Password=${API_DB_PASSWORD};GSS Encryption Mode=Disable
+      Authentication__Schemes__Bearer__SigningKeys__0__Issuer: firstlight-local
+      Authentication__Schemes__Bearer__SigningKeys__0__Value: ${TOKEN_SIGNING_KEY:?Set it in .env}
     ports:
       - 127.0.0.1:8085:8080
     depends_on:
+      api-login:
+        condition: service_completed_successfully
+      teams:
+        condition: service_completed_successfully
       import:
         condition: service_completed_successfully
 

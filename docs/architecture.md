@@ -57,8 +57,8 @@ flowchart TB
 
 | Module | Owns | Schema | Status |
 |---|---|---|---|
-| Knowledge | Runbooks, past incidents, search | `knowledge` | Import works, search is planned |
-| Teams | Users, teams, roles | `teams` | Planned |
+| Knowledge | Runbooks, past incidents, search | `knowledge` | Import and reading work, search is planned |
+| Teams | Users, teams, roles | `teams` | Login and membership work |
 | Assistant | Conversations, answers, sources | `assistant` | Planned |
 | Alerts | Alerts from the demo system | `alerts` | Planned |
 | Actions | Action requests and approvals | `actions` | Planned |
@@ -67,7 +67,7 @@ Rules between modules:
 
 - A module may reference only another module's small `Contracts` project, so a forbidden call does not compile.
 - A module never reads another module's tables. No foreign key or join crosses a schema.
-- A `Contracts` project is created when the first other module needs it, not before.
+- A `Contracts` project is created when the first other module needs it, not before. `Teams.Contracts` is the first one: Knowledge uses it to ask for the team of the current user.
 
 ## 3. Inside a module
 
@@ -76,7 +76,8 @@ Dependencies point inward. The domain knows nothing about the database or the we
 ```mermaid
 flowchart LR
     Entry[Module entry point<br/>dependency injection] --> Infrastructure
-    Entry --> Application
+    Entry --> Api[Api<br/>endpoints and access rules]
+    Api --> Application
     Infrastructure[Infrastructure<br/>EF Core, files, Claude] -->|implements ports| Application
     Application[Application<br/>use cases and ports] --> Domain[Domain<br/>rules]
 ```
@@ -86,6 +87,7 @@ flowchart LR
 | Domain | `Document`: a document can never move to another team |
 | Application | `DocumentImporter`, and the ports `IDocumentSource` and `IDocumentRepository` |
 | Infrastructure | `MarkdownDocumentSource`, `EfDocumentRepository` |
+| Api | `KnowledgeEndpoints` |
 
 `LayerDependencyTests` fails when an inner layer uses an outer one.
 
@@ -113,7 +115,37 @@ sequenceDiagram
 
 Unchanged documents are left alone. This will matter once every changed document needs new vectors.
 
-## 5. Answering a question
+## 5. Login and team isolation
+
+This part works today. The team is checked in three places: membership, the query, and the database itself.
+
+```mermaid
+sequenceDiagram
+    actor E as Engineer
+    participant H as Firstlight.Api
+    participant T as Teams
+    participant K as Knowledge
+    participant Db as PostgreSQL
+
+    E->>H: GET /documents with a token
+    H->>H: Check signature, issuer, audience and expiry
+    H->>T: Is this user a member of this team?
+    T->>Db: Read membership and role
+    alt Not a member
+        H-->>E: 403
+    else Member
+        H->>K: List the documents
+        K->>Db: Set the team on the connection
+        K->>Db: Query with the team filter
+        Db->>Db: Row-Level Security hides other teams
+        Db-->>K: Documents of this team
+        K-->>E: Documents
+    end
+```
+
+See [ADR-0003](adr/0003-login-and-team-isolation.md) for the reasons and the limits.
+
+## 6. Answering a question
 
 Planned for phases 2 and 3.
 
@@ -145,7 +177,7 @@ sequenceDiagram
 
 The quote check proves that a source exists and contains the quoted text. It cannot prove that the source supports the conclusion. That is measured separately with test questions.
 
-## 6. Running an action
+## 7. Running an action
 
 Planned for phase 4. The model can only prepare a request.
 
@@ -164,12 +196,27 @@ stateDiagram-v2
     Failed --> [*]
 ```
 
-## 7. Data model
+## 8. Data model
 
-Only `DOCUMENT` exists today. Sections and vectors arrive with search.
+Sections and vectors arrive with search. The other tables exist today. `DOCUMENT.team` has no foreign key, because it would cross a module boundary.
 
 ```mermaid
 erDiagram
+    USER ||--o{ MEMBERSHIP : has
+    TEAM ||--o{ MEMBERSHIP : has
+    USER {
+        bigint id PK
+        varchar subject UK "name in the token"
+        varchar display_name
+    }
+    TEAM {
+        varchar name PK "for example payments"
+    }
+    MEMBERSHIP {
+        bigint user_id PK, FK
+        varchar team PK, FK
+        varchar role "Engineer or Approver"
+    }
     DOCUMENT ||--|{ SECTION : "is split into (planned)"
     DOCUMENT {
         bigint id PK
@@ -191,13 +238,13 @@ erDiagram
     }
 ```
 
-## 8. Pipeline
+## 9. Pipeline
 
 ```mermaid
 flowchart LR
     Push[Pull request or push to main] --> Unit[Build and unit tests]
     Push --> Integration[Integration tests<br/>real PostgreSQL]
-    Push --> Image[Container start test]
+    Push --> Image[Container start test<br/>and team isolation]
     Push --> Scan[CodeQL security scan]
 ```
 
@@ -207,3 +254,4 @@ The jobs run in parallel, so one slow job does not delay the others.
 
 - [ADR-0001: Modular monolith with clean architecture](adr/0001-modular-monolith.md)
 - [ADR-0002: PostgreSQL with pgvector](adr/0002-postgresql.md)
+- [ADR-0003: Login and team isolation](adr/0003-login-and-team-isolation.md)

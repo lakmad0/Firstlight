@@ -22,7 +22,7 @@ jobs:
       matrix:
         include:
           - name: Unit tests
-            project: tests/Firstlight.Modules.Knowledge.Tests
+            project: Firstlight.UnitTests.slnf
           - name: Integration tests
             project: tests/Firstlight.Api.IntegrationTests
     steps:
@@ -42,13 +42,26 @@ jobs:
     name: Container starts
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      POSTGRES_PASSWORD: only-for-this-pipeline-run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Create passwords for this run
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "API_DB_PASSWORD=$(openssl rand -hex 24)"
+            echo "TOKEN_SIGNING_KEY=$(openssl rand -base64 48)"
+          } >> "$GITHUB_ENV"
       - run: docker compose up --build --detach
       - run: curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8085/health/ready
+      - name: Each team sees only its own documents
+        run: |
+          for team in payments storefront; do
+            token=$(docker compose run --rm --no-deps -T api create-token kamani "$team")
+            curl --fail --silent --show-error -H "Authorization: Bearer $token" http://127.0.0.1:8085/documents > "$team.json"
+          done
+          jq --exit-status 'length > 0 and all(.[]; .code | contains("-PAY-"))' payments.json
+          jq --exit-status 'length > 0 and all(.[]; .code | contains("-STO-"))' storefront.json
       - if: failure()
         run: docker compose logs
