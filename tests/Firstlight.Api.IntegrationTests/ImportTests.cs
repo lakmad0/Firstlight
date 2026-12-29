@@ -1,5 +1,6 @@
 using Firstlight.Modules.Knowledge.Domain;
 using Firstlight.Modules.Knowledge.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -33,7 +34,7 @@ public sealed class ImportTests(PostgresFixture postgres) : IClassFixture<Postgr
 
         Assert.EndsWith("Added 0, updated 1, removed 1, unchanged 0.", _output.ToString().TrimEnd());
         await using var scope = app.Services.CreateAsyncScope();
-        var stored = await scope.ServiceProvider.GetRequiredService<KnowledgeDbContext>().Documents.SingleAsync();
+        var stored = await scope.ServiceProvider.GetRequiredService<KnowledgeDbContext>().Documents.IgnoreQueryFilters().SingleAsync();
         Assert.Equal(("RB-PAY-001", DocumentKind.Runbook, "Changed"), (stored.Code, stored.Kind, stored.Body));
         Assert.Equal(new DateOnly(2026, 5, 12), stored.Date);
     }
@@ -55,8 +56,20 @@ public sealed class ImportTests(PostgresFixture postgres) : IClassFixture<Postgr
         await using var app = postgres.CreateApp();
 
         Assert.Equal(2, await RunAsync(app.Services, "import-document"));
+        Assert.Equal(2, await RunAsync(app.Services, "create-token", "nimal"));
         Assert.Null(await RunAsync(app.Services, "--urls=http://localhost:1"));
         Assert.Null(await RunAsync(app.Services));
+    }
+
+    [Fact]
+    public async Task Should_NotCreateToken_When_NotInDevelopment()
+    {
+        await using var app = PostgresFixture.CreateApp(postgres.OwnerConnectionString, "Production")
+            .WithWebHostBuilder(host => host.UseSetting("Authentication:Schemes:Bearer:Authority", "https://login.example.com"));
+
+        Assert.Equal(1, await RunAsync(app.Services, "create-token", "nimal", "payments"));
+
+        Assert.Empty(_output.ToString());
     }
 
     [Fact]

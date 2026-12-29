@@ -16,8 +16,11 @@ public static class KnowledgeModule
             .UseNpgsql(
                 provider.GetRequiredService<IConfiguration>().GetConnectionString(connectionStringName),
                 npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", KnowledgeDbContext.Schema))
+            .AddInterceptors(provider.GetRequiredService<TeamSession>())
             .ConfigureWarnings(warnings => warnings.Log((RelationalEventId.CommandError, LogLevel.Debug))));
 
+        services.AddScoped<TeamSession>();
+        services.AddScoped<ITeamDocuments, EfTeamDocuments>();
         services.AddScoped<IDocumentRepository, EfDocumentRepository>();
         services.AddSingleton<IDocumentSource, MarkdownDocumentSource>();
         services.AddScoped<DocumentImporter>();

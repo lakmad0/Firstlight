@@ -17,3 +17,10 @@ internal interface IDocumentRepository
 
     Task SaveAsync(CancellationToken cancellationToken);
 }
+
+internal interface ITeamDocuments
+{
+    Task<IReadOnlyList<DocumentSummary>> ListAsync(CancellationToken cancellationToken);
+
+    Task<DocumentDetails?> FindAsync(string code, CancellationToken cancellationToken);
+}

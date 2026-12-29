@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "Firstlight.slnx",
+    "projects": [
+      "tests/Firstlight.Modules.Knowledge.Tests/Firstlight.Modules.Knowledge.Tests.csproj",
+      "tests/Firstlight.Modules.Teams.Tests/Firstlight.Modules.Teams.Tests.csproj"
+    ]
+  }
+}

@@ -4,9 +4,12 @@
   </Folder>
   <Folder Name="/src/Modules/">
     <Project Path="src/Modules/Firstlight.Modules.Knowledge/Firstlight.Modules.Knowledge.csproj" />
+    <Project Path="src/Modules/Firstlight.Modules.Teams.Contracts/Firstlight.Modules.Teams.Contracts.csproj" />
+    <Project Path="src/Modules/Firstlight.Modules.Teams/Firstlight.Modules.Teams.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Firstlight.Api.IntegrationTests/Firstlight.Api.IntegrationTests.csproj" />
     <Project Path="tests/Firstlight.Modules.Knowledge.Tests/Firstlight.Modules.Knowledge.Tests.csproj" />
+    <Project Path="tests/Firstlight.Modules.Teams.Tests/Firstlight.Modules.Teams.Tests.csproj" />
   </Folder>
 </Solution>

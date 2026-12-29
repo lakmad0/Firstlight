@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\..\infra\create-api-login.sql" Link="create-api-login.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Firstlight.Api\Firstlight.Api.csproj" />
   </ItemGroup>
 

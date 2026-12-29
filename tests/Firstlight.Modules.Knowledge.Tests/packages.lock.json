@@ -219,8 +219,12 @@
       "firstlight.modules.knowledge": {
         "type": "Project",
         "dependencies": {
+          "Firstlight.Modules.Teams.Contracts": "[1.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
+      },
+      "firstlight.modules.teams.contracts": {
+        "type": "Project"
       }
     },
     "net10.0/linux-x64": {}

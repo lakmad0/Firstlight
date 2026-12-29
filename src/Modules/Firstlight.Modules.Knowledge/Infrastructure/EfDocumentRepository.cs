@@ -7,7 +7,7 @@ namespace Firstlight.Modules.Knowledge.Infrastructure;
 internal sealed class EfDocumentRepository(KnowledgeDbContext context) : IDocumentRepository
 {
     public async Task<IReadOnlyList<Document>> ListAsync(CancellationToken cancellationToken) =>
-        await context.Documents.ToListAsync(cancellationToken);
+        await context.Documents.IgnoreQueryFilters().ToListAsync(cancellationToken);
 
     public void Add(Document document) => context.Documents.Add(document);
 

@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\ModuleLayers.cs" Link="Architecture\ModuleLayers.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="..\..\samples\**\*.md" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

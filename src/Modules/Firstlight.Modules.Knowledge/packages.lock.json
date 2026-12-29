@@ -44,6 +44,9 @@
         "type": "Transitive",
         "resolved": "10.0.4",
         "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw=="
+      },
+      "firstlight.modules.teams.contracts": {
+        "type": "Project"
       }
     },
     "net10.0/linux-x64": {}
